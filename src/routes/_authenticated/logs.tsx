@@ -19,9 +19,16 @@ export const Route = createFileRoute("/_authenticated/logs")({
   head: () => ({
     meta: [
       { title: "Log & History — Trading Bot Control Panel" },
-      { name: "description", content: "Event log realtime, riwayat trade tertutup dalam R-multiple, dan histori command." },
+      {
+        name: "description",
+        content:
+          "Event log realtime, riwayat trade tertutup dalam R-multiple, dan histori command.",
+      },
       { property: "og:title", content: "Log & History — Trading Bot Control Panel" },
-      { property: "og:description", content: "Event log, trade tertutup, dan histori command bot." },
+      {
+        property: "og:description",
+        content: "Event log, trade tertutup, dan histori command bot.",
+      },
     ],
   }),
   component: LogsPage,
@@ -58,8 +65,13 @@ function LogsPage() {
   const { data: events = [] } = useQuery({
     queryKey: ["events", level, date, instanceId],
     queryFn: async () => {
-      let q = supabase.from("events").select("*").order("created_at", { ascending: false }).limit(200);
-      if (level !== "all") q = q.eq("level", level);
+      let q = supabase
+        .from("events")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      // Bot menulis level UPPERCASE ("INFO"/"WARNING"/"ERROR"); filter case-insensitive.
+      if (level !== "all") q = q.ilike("level", level);
       if (instanceId !== ALL) q = q.eq("instance_id", instanceId);
       if (date) {
         const start = new Date(`${date}T00:00:00+07:00`).toISOString();
@@ -99,7 +111,8 @@ function LogsPage() {
     queryFn: async () => {
       const all = await fetchCommands(200);
       return all.filter((c) => {
-        if (instanceId !== ALL && (c as { instance_id: string }).instance_id !== instanceId) return false;
+        if (instanceId !== ALL && (c as { instance_id: string }).instance_id !== instanceId)
+          return false;
         if (date) {
           const issued = new Date((c as { issued_at: string }).issued_at).getTime();
           const start = new Date(`${date}T00:00:00+07:00`).getTime();
@@ -178,16 +191,22 @@ function LogsPage() {
             {events.map((e) => (
               <li key={e.id as string} className="px-3 py-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className={`uppercase tracking-wider ${LEVEL_COLOR[e.level as string]}`}>
+                  <span
+                    className={`uppercase tracking-wider ${LEVEL_COLOR[(e.level as string)?.toLowerCase()] ?? "text-muted-foreground"}`}
+                  >
                     {e.level as string}
                   </span>
                   <span className="text-muted-foreground">{wib(e.created_at as string)}</span>
                 </div>
                 <p className="mt-1 text-foreground">{e.message as string}</p>
-                <p className="text-[10px] text-muted-foreground">{nameOf(e.instance_id as string)}</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {nameOf(e.instance_id as string)}
+                </p>
               </li>
             ))}
-            {events.length === 0 && <li className="px-3 py-6 text-center text-xs text-muted-foreground">Kosong</li>}
+            {events.length === 0 && (
+              <li className="px-3 py-6 text-center text-xs text-muted-foreground">Kosong</li>
+            )}
           </ul>
         </TabsContent>
 
@@ -197,7 +216,8 @@ function LogsPage() {
               <li key={t.id as string} className="px-3 py-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">
-                    {t.pair as string} <span className="text-muted-foreground">{t.side as string}</span>
+                    {t.pair as string}{" "}
+                    <span className="text-muted-foreground">{t.side as string}</span>
                   </span>
                   <span
                     className={`tabular text-sm ${Number(t.r_multiple) >= 0 ? "text-ok" : "text-muted-foreground"}`}
@@ -207,7 +227,8 @@ function LogsPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-muted-foreground">
-                  {wib(t.entry_at as string)} → {wib(t.exit_at as string)} · {t.exit_reason as string}
+                  {wib(t.entry_at as string)} → {wib(t.exit_at as string)} ·{" "}
+                  {t.exit_reason as string}
                 </p>
               </li>
             ))}
@@ -220,7 +241,10 @@ function LogsPage() {
         <TabsContent value="commands" className="mt-3">
           <ul className="divide-y divide-border rounded-lg border border-border bg-card">
             {commands.map((c) => (
-              <li key={c.id as string} className="flex items-center justify-between px-3 py-2 text-xs">
+              <li
+                key={c.id as string}
+                className="flex items-center justify-between px-3 py-2 text-xs"
+              >
                 <div>
                   <p className="font-mono text-sm">{c.type as string}</p>
                   <p className="text-muted-foreground">
@@ -229,7 +253,11 @@ function LogsPage() {
                 </div>
                 <span
                   className={
-                    c.status === "failed" ? "text-danger" : c.status === "executed" ? "text-ok" : "text-warn"
+                    c.status === "failed"
+                      ? "text-danger"
+                      : c.status === "executed"
+                        ? "text-ok"
+                        : "text-warn"
                   }
                 >
                   {c.status as string}
@@ -237,7 +265,9 @@ function LogsPage() {
               </li>
             ))}
             {commands.length === 0 && (
-              <li className="px-3 py-6 text-center text-xs text-muted-foreground">Belum ada command</li>
+              <li className="px-3 py-6 text-center text-xs text-muted-foreground">
+                Belum ada command
+              </li>
             )}
           </ul>
         </TabsContent>

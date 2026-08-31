@@ -26,13 +26,16 @@ export type BotState = {
   updated_at: string;
 };
 
+// Key HARUS sama persis dengan field bot RiskParams (bot/config.py) — jsonb
+// `risk_config.params` dibaca langsung oleh bot saat start session.
 export type RiskParams = {
   max_consecutive_losses: number;
   max_daily_dd_pct: number;
   max_weekly_dd_pct: number;
   max_trades_per_day: number;
-  cooldown_pair_minutes: number;
-  cooldown_resume_hours: number;
+  risk_per_trade_pct: number;
+  pair_cooldown_hours: number;
+  resume_cooldown_hours: number;
 };
 
 export const RISK_PARAM_LABELS: Record<keyof RiskParams, string> = {
@@ -40,13 +43,14 @@ export const RISK_PARAM_LABELS: Record<keyof RiskParams, string> = {
   max_daily_dd_pct: "Max daily drawdown (%)",
   max_weekly_dd_pct: "Max weekly drawdown (%)",
   max_trades_per_day: "Max trades / hari",
-  cooldown_pair_minutes: "Cooldown per pair (menit)",
-  cooldown_resume_hours: "Cooldown resume (jam)",
+  risk_per_trade_pct: "Risk per trade (% equity)",
+  pair_cooldown_hours: "Cooldown per pair (jam)",
+  resume_cooldown_hours: "Cooldown resume (jam)",
 };
 
 /** Naikkan angka = melonggarkan limit, kecuali cooldown (naik = memperketat). */
 export function isLoosening(key: keyof RiskParams, oldValue: number, newValue: number) {
-  if (key === "cooldown_pair_minutes" || key === "cooldown_resume_hours") {
+  if (key === "pair_cooldown_hours" || key === "resume_cooldown_hours") {
     return newValue < oldValue;
   }
   return newValue > oldValue;

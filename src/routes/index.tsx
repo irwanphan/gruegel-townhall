@@ -3,16 +3,19 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "Trading Bot Control Panel" },
       {
         name: "description",
-        content: "Panel kendali trading bot: status engine, risk guard, emergency controls, dan review terstruktur.",
+        content:
+          "Panel kendali trading bot: status engine, risk guard, emergency controls, dan review terstruktur.",
       },
       { property: "og:title", content: "Trading Bot Control Panel" },
-      { property: "og:description", content: "Pantau dan kendalikan trading bot tanpa terpancing PnL berjalan." },
+      {
+        property: "og:description",
+        content: "Pantau dan kendalikan trading bot tanpa terpancing PnL berjalan.",
+      },
     ],
   }),
   component: Index,

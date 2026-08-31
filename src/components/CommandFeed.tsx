@@ -6,6 +6,15 @@ import { wib } from "@/lib/time";
 
 const STEPS = ["pending", "acknowledged", "executed"] as const;
 
+/** Bot menulis `result: { error: "..." }` saat command gagal (lihat hub.done). */
+function commandError(result: unknown): string | null {
+  if (result && typeof result === "object" && "error" in result) {
+    const err = (result as { error: unknown }).error;
+    if (typeof err === "string" && err.trim()) return err;
+  }
+  return null;
+}
+
 export function CommandFeed() {
   const [, tick] = useState(0);
   useEffect(() => {
@@ -36,7 +45,10 @@ export function CommandFeed() {
           Date.now() - new Date(c.issued_at as string).getTime() > COMMAND_ACK_TIMEOUT_MS;
         const idx = STEPS.indexOf(c.status as (typeof STEPS)[number]);
         return (
-          <div key={c.id as string} className="rounded-md border border-border bg-card px-3 py-2 text-xs">
+          <div
+            key={c.id as string}
+            className="rounded-md border border-border bg-card px-3 py-2 text-xs"
+          >
             <div className="flex items-center justify-between">
               <span className="font-mono text-sm">{c.type as string}</span>
               <span className="text-muted-foreground">
@@ -48,11 +60,7 @@ export function CommandFeed() {
                 <div
                   key={s}
                   className={`h-1 flex-1 rounded-full ${
-                    c.status === "failed"
-                      ? "bg-danger/70"
-                      : i <= idx
-                        ? "bg-primary/80"
-                        : "bg-muted"
+                    c.status === "failed" ? "bg-danger/70" : i <= idx ? "bg-primary/80" : "bg-muted"
                   }`}
                 />
               ))}
@@ -63,6 +71,11 @@ export function CommandFeed() {
               </span>
               {c.status === "failed" && <span className="text-danger">gagal dieksekusi</span>}
             </div>
+            {c.status === "failed" && commandError(c.result) && (
+              <p className="mt-2 rounded bg-danger/10 px-2 py-1 font-mono text-[11px] leading-snug text-danger">
+                {commandError(c.result)}
+              </p>
+            )}
             {stale && (
               <p className="mt-2 flex items-center gap-1.5 rounded bg-warn/10 px-2 py-1 text-[11px] text-warn">
                 <AlertTriangle className="size-3.5 shrink-0" />
